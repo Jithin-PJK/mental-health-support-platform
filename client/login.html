@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Login - Mental Health Support</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="register.html">Register</a>
+  </nav>
+  <div class="container">
+    <h1>Login</h1>
+    <form id="loginForm">
+      <div class="error" id="errorMsg"></div>
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" required />
+
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" required />
+
+      <button type="submit">Login</button>
+    </form>
+    <p>Don't have an account? <a href="register.html">Register here</a></p>
+  </div>
+  <script>
+    const loginForm = document.getElementById('loginForm');
+    const errorMsg = document.getElementById('errorMsg');
+    loginForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      errorMsg.textContent = '';
+      const email = loginForm.email.value.trim();
+      const password = loginForm.password.value;
+      try {
+        const response = await fetch('http://localhost:5001/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await response.json();
+        if (!response.ok) {
+          errorMsg.textContent = data.message || 'Login failed';
+          return;
+        }
+        localStorage.setItem('token', data.token);
+        localStorage.setItem('user', JSON.stringify(data.user));
+        alert('Login successful!');
+        window.location.href = 'index.html';
+      } catch (error) {
+        errorMsg.textContent = 'Network error. Please try again later.';
+        console.error('Login error:', error);
+      }
+    });
+  </script>
+</body>
+</html>

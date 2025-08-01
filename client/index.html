@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Home - Mental Health Support</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <nav>
+    <a href="resources.html">Resources</a>
+    <a href="feelings.html">Journal</a>
+    <a href="mood.html">Mood Tracker</a>
+    <a href="login.html" id="loginLink">Login</a>
+    <a href="register.html" id="registerLink">Register</a>
+    <a href="#" id="logoutLink" style="display:none; cursor:pointer;">Logout</a>
+  </nav>
+  <div class="container">
+    <h1>Welcome to the Mental Health Support Platform</h1>
+    <p>
+      This safe space helps you track your mood, express your feelings anonymously,
+      and discover great resources for mental wellness.<br><br>
+      <b>Get started by navigating above!</b>
+    </p>
+  </div>
+  <script>
+    const loginLink = document.getElementById('loginLink');
+    const registerLink = document.getElementById('registerLink');
+    const logoutLink = document.getElementById('logoutLink');
+
+    function updateAuthUI() {
+      const token = localStorage.getItem('token');
+      if (token) {
+        loginLink.style.display = 'none';
+        registerLink.style.display = 'none';
+        logoutLink.style.display = 'inline';
+      } else {
+        loginLink.style.display = 'inline';
+        registerLink.style.display = 'inline';
+        logoutLink.style.display = 'none';
+      }
+    }
+    logoutLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      alert('You have been logged out.');
+      updateAuthUI();
+      window.location.href = 'index.html';
+    });
+    updateAuthUI();
+  </script>
+</body>
+</html>

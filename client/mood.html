@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mood Tracker - Mental Health Support</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="resources.html">Resources</a>
+    <a href="feelings.html">Journal</a>
+    <a href="#" id="logoutLink" style="float:right; color:#004aad; cursor:pointer; margin-left:20px;">Logout</a>
+  </nav>
+  <div class="container">
+    <h1>Mood Tracker</h1>
+    <form id="moodForm">
+      <div class="error" id="errorMsg"></div>
+      <label for="moodValue">How are you feeling today? (1-10)</label>
+      <input type="number" id="moodValue" name="moodValue" min="1" max="10" required />
+      <button type="submit" id="submitBtn">Submit Mood</button>
+    </form>
+    <h2>Your Recent Mood Logs</h2>
+    <div id="moodList">Loading mood logs...</div>
+  </div>
+  <script>
+    const moodForm = document.getElementById('moodForm');
+    const errorMsg = document.getElementById('errorMsg');
+    const moodList = document.getElementById('moodList');
+    const submitBtn = document.getElementById('submitBtn');
+    const logoutLink = document.getElementById('logoutLink');
+    function updateAuthUI() {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        logoutLink.style.display = 'none';
+      } else {
+        logoutLink.style.display = 'inline';
+      }
+    }
+    logoutLink.addEventListener('click', () => {
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      alert('Successfully logged out!');
+      updateAuthUI();
+      moodList.textContent = 'Please log in to view your mood history.';
+    });
+    moodForm.addEventListener('submit', async e => {
+      e.preventDefault();
+      errorMsg.textContent = '';
+      const moodValue = Number(moodForm.moodValue.value);
+      if (!moodValue || moodValue < 1 || moodValue > 10) {
+        errorMsg.textContent = 'Please enter a valid mood value between 1 and 10.';
+        return;
+      }
+      const token = localStorage.getItem('token');
+      if (!token) {
+        errorMsg.textContent = 'You must be logged in to submit a mood.';
+        return;
+      }
+      submitBtn.disabled = true;
+      try {
+        const res = await fetch('http://localhost:5001/api/mood', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': 'Bearer ' + token
+          },
+          body: JSON.stringify({ moodValue }),
+        });
+        if (!res.ok) {
+          const errorData = await res.json();
+          throw new Error(errorData.message || 'Failed to submit mood');
+        }
+        moodForm.moodValue.value = '';
+        await loadMoodLogs();
+      } catch (error) {
+        errorMsg.textContent = error.message || 'Error submitting mood.';
+        console.error('Mood submission error:', error);
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+    async function loadMoodLogs() {
+      const token = localStorage.getItem('token');
+      if (!token) {
+        moodList.textContent = 'Please log in to view your mood history.';
+        return;
+      }
+      moodList.textContent = 'Loading mood logs...';
+      try {
+        const res = await fetch('http://localhost:5001/api/mood', {
+          headers: { 'Authorization': 'Bearer ' + token }
+        });
+        if (!res.ok) throw new Error('Failed to load mood logs');
+        const moods = await res.json();
+        moodList.innerHTML = '';
+        if (moods.length === 0) {
+          moodList.textContent = 'No mood logs yet.';
+          return;
+        }
+        moods.forEach(m => {
+          const div = document.createElement('div');
+          div.className = 'list-item';
+          div.textContent = `Mood: ${m.moodValue} (on ${new Date(m.date).toLocaleDateString()})`;
+          moodList.appendChild(div);
+        });
+      } catch (error) {
+        moodList.textContent = 'Error loading mood logs.';
+        console.error('Load mood logs error:', error);
+      }
+    }
+    updateAuthUI();
+    window.onload = loadMoodLogs;
+  </script>
+</body>
+</html>

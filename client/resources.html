@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Resources - Mental Health Support</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="feelings.html">Journal</a>
+    <a href="mood.html">Mood Tracker</a>
+  </nav>
+  <div class="container">
+    <h1>Mental Health Resources</h1>
+    <div id="resourcesList">Loading resources...</div>
+  </div>
+  <script>
+    async function fetchResources() {
+      try {
+        const res = await fetch('http://localhost:5001/api/resources');
+        if (!res.ok) throw new Error('Failed to fetch resources');
+        const resources = await res.json();
+        const container = document.getElementById('resourcesList');
+        container.innerHTML = '';
+        if (resources.length === 0) {
+          container.textContent = 'No resources available currently.';
+          return;
+        }
+        resources.forEach(r => {
+          const div = document.createElement('div');
+          div.className = 'list-item';
+          div.innerHTML = `<strong>${r.title}</strong> <span style="color:#3178c6;">(${r.category})</span><br>
+            <a href="${r.link}" target="_blank" rel="noopener noreferrer">Visit Link</a>`;
+          container.appendChild(div);
+        });
+      } catch (error) {
+        document.getElementById('resourcesList').textContent = 'Error loading resources.';
+        console.error('Fetch resources error:', error);
+      }
+    }
+    fetchResources();
+  </script>
+</body>
+</html>
